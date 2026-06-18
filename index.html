@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 Heat Science Explorer</title>
+<style>
+  :root {
+    --pink: #FF6B9D;
+    --orange: #FF8C42;
+    --yellow: #FFD166;
+    --teal: #06D6A0;
+    --purple: #A855F7;
+    --blue: #4CC9F0;
+    --light-bg: #FFF9F0;
+    --card-bg: #FFFFFF;
+    --text-dark: #2D2D2D;
+    --text-mid: #555;
+    --text-light: #888;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Trebuchet MS', 'Segoe UI', Verdana, sans-serif;
+    background: var(--light-bg);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .hero {
+    background: linear-gradient(135deg, #FF6B9D 0%, #FF8C42 50%, #FFD166 100%);
+    padding: 3rem 2rem 5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: -60px;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; right: -40px;
+    width: 150px; height: 150px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+  }
+  .hero h1 {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: white;
+    text-shadow: 2px 4px 0 rgba(0,0,0,0.15);
+    position: relative;
+    z-index: 1;
+  }
+  .hero p {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.92);
+    margin-top: 0.5rem;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+  }
+  .flame-row {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    animation: float 3s ease-in-out infinite;
+    display: block;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* WAVE DIVIDER */
+  .wave {
+    display: block;
+    margin-top: -4px;
+    width: 100%;
+  }
+
+  /* PROGRESS BAR */
+  .progress-section {
+    max-width: 800px;
+    margin: -2rem auto 0;
+    padding: 0 1.5rem;
+    position: relative;
+    z-index: 10;
+  }
+  .progress-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 1.2rem 1.5rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .steps-dots {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    border: 2.5px solid #E5E5E5;
+    background: #F5F5F5;
+    color: #aaa;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .dot.active { background: var(--orange); border-color: var(--orange); color: white; transform: scale(1.1); }
+  .dot.done { background: var(--teal); border-color: var(--teal); color: white; }
+  .progress-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-mid);
+    white-space: nowrap;
+  }
+  .stars {
+    margin-left: auto;
+    font-size: 1.2rem;
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1.5rem 4rem;
+  }
+
+  /* SECTION CARD */
+  .section-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+    display: none;
+    animation: slideIn 0.4s ease;
+  }
+  .section-card.visible { display: block; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  .section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', sans-serif;
+    font-weight: 700;
+    font-size: 1.9rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+
+  .intro-text {
+    font-size: 1rem;
+    color: var(--text-mid);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  /* INFO BOX */
+  .info-box {
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.2rem;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .info-box .icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+  .info-box p { font-size: 0.92rem; line-height: 1.6; font-weight: 600; }
+  .info-pink { background: #FFF0F6; color: #C92A6A; }
+  .info-orange { background: #FFF4E6; color: #D14800; }
+  .info-teal { background: #E6FBF5; color: #0A7A5A; }
+  .info-purple { background: #F5EEFF; color: #7B2FBE; }
+  .info-blue { background: #E8F8FF; color: #0070A8; }
+
+  /* STUDENT INFO GATE */
+  .gate-row { margin-bottom: 1.2rem; }
+  .gate-row label {
+    display: block;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .gate-row select, .gate-row input {
+    width: 100%;
+    border: 2.5px solid #E5E5E5;
+    border-radius: 14px;
+    padding: 0.7rem 1rem;
+    font-family: 'Trebuchet MS', 'Segoe UI', Verdana, sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    outline: none;
+    background: #FAFAFA;
+    color: var(--text-dark);
+  }
+  .gate-row select:focus, .gate-row input:focus { border-color: var(--orange); background: white; }
+
+  /* QUESTION BUILDER */
+  .question-builder {
+    background: #FFF9F0;
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 2px dashed #FFCF96;
+  }
+  .qb-title {
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+  }
+  .qb-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .qb-label {
+    background: var(--orange);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+  .qb-select, .qb-input {
+    border: 2px solid #FFD5A8;
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-family: 'Trebuchet MS', 'Segoe UI', Verdana, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: white;
+    color: var(--text-dark);
+    flex: 1;
+    min-width: 120px;
+    outline: none;
+    cursor: pointer;
+  }
+  .qb-select:focus, .qb-input:focus { border-color: var(--orange); }
+
+  .question-display {
+    background: white;
+    border: 2.5px solid var(--orange);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #C05000;
+    min-height: 50px;
+    line-height: 1.5;
+  }
+
+  /* EXPERIMENT CARD */
+  .exp-scenario {
+    background: linear-gradient(135deg, #FFF3CD, #FFE5B4);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 2px solid #FFD166;
+  }
+  .exp-title { font-weight: 800; font-size: 1rem; color: #7A5000; margin-bottom: 0.5rem; }
+  .exp-desc { font-size: 0.92rem; color: #7A5000; line-height: 1.6; }
+
+  /* INPUT AREA */
+  .input-label {
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  textarea {
+    width: 100%;
+    border: 2.5px solid #E5E5E5;
+    border-radius: 14px;
+    padding: 1rem;
+    font-family: 'Trebuchet MS', 'Segoe UI', Verdana, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #FAFAFA;
+  }
+  textarea:focus { border-color: var(--orange); background: white; }
+  textarea::placeholder { color: #BDC3C7; font-weight: 400; }
+
+  /* VARIABLE TAGS */
+  .var-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .var-box {
+    border-radius: 16px;
+    padding: 1.2rem;
+    position: relative;
+  }
+  .var-box.changed { background: #FFF0E6; border: 2px solid #FF8C42; }
+  .var-box.constant { background: #E6F9F3; border: 2px solid #06D6A0; }
+  .var-box-title {
+    font-weight: 800;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+  .var-box.changed .var-box-title { color: #C05000; }
+  .var-box.constant .var-box-title { color: #059669; }
+  .var-chip {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+  }
+  .changed .var-chip { background: #FFE0C8; color: #B04500; border-color: #FFB888; }
+  .changed .var-chip.selected { background: #FF8C42; color: white; border-color: #FF8C42; transform: scale(1.05); }
+  .constant .var-chip { background: #C8F5E5; color: #065F46; border-color: #90EDD1; }
+  .constant .var-chip.selected { background: #06D6A0; color: white; border-color: #06D6A0; transform: scale(1.05); }
+  .var-chips-container { margin-top: 0.5rem; }
+
+  /* THERMOMETER VISUAL */
+  .thermo-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 1rem 0;
+  }
+  .thermo-scale {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 1rem;
+  }
+  .temp-card {
+    text-align: center;
+    padding: 1rem 1.5rem;
+    border-radius: 16px;
+    flex: 1;
+    margin: 0 6px;
+  }
+  .temp-card.cold { background: #E8F8FF; border: 2px solid #90CBEC; }
+  .temp-card.warm { background: #FFF4E6; border: 2px solid #FFCA80; }
+  .temp-card.hot { background: #FFF0F0; border: 2px solid #FFAAAA; }
+  .temp-num { font-family: 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', sans-serif; font-weight: 700; font-size: 1.8rem; }
+  .temp-card.cold .temp-num { color: #0070A8; }
+  .temp-card.warm .temp-num { color: #D14800; }
+  .temp-card.hot .temp-num { color: #C00000; }
+  .temp-label { font-size: 0.78rem; font-weight: 700; margin-top: 4px; color: var(--text-mid); }
+
+  /* HEAT TRANSFER VISUAL */
+  .transfer-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+  }
+  .transfer-node {
+    text-align: center;
+    padding: 1rem 1.5rem;
+    border-radius: 16px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    min-width: 90px;
+  }
+  .transfer-arrow {
+    font-size: 2rem;
+    color: var(--orange);
+    padding: 0 8px;
+    position: relative;
+  }
+  .transfer-arrow span {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--orange);
+    white-space: nowrap;
+    text-align: center;
+    margin-top: -6px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.75rem 1.8rem;
+    border-radius: 30px;
+    font-family: 'Trebuchet MS', 'Segoe UI', Verdana, sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--orange), var(--pink));
+    color: white;
+    box-shadow: 0 4px 15px rgba(255,140,66,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,140,66,0.5); }
+  .btn-secondary {
+    background: #F0F0F0;
+    color: var(--text-mid);
+  }
+  .btn-secondary:hover { background: #E5E5E5; }
+  .btn-teal {
+    background: linear-gradient(135deg, var(--teal), #1cc98a);
+    color: white;
+    box-shadow: 0 4px 15px rgba(6,214,160,0.35);
+  }
+  .btn-teal:hover { transform: translateY(-2px); }
+
+  .btn-row {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  /* FEEDBACK */
+  .feedback-box {
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .feedback-box.show { display: flex; gap: 10px; align-items: flex-start; }
+  .feedback-box.good { background: #E6FBF5; border: 2px solid var(--teal); }
+  .feedback-box.tryagain { background: #FFF4E6; border: 2px solid var(--yellow); }
+  .feedback-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .feedback-text { font-size: 0.9rem; font-weight: 700; line-height: 1.6; }
+  .feedback-box.good .feedback-text { color: #065F46; }
+  .feedback-box.tryagain .feedback-text { color: #7A4F00; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* EXAMPLE ANSWERS */
+  .example-toggle {
+    background: none;
+    border: 2px dashed #DDDDDD;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-family: 'Trebuchet MS', 'Segoe UI', Verdana, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .example-toggle:hover { border-color: var(--orange); color: var(--orange); }
+  .example-content {
+    display: none;
+    background: #F8F8F8;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-top: 8px;
+    font-size: 0.88rem;
+    color: var(--text-mid);
+    line-height: 1.7;
+  }
+  .example-content.show { display: block; }
+  .example-answer {
+    background: white;
+    border-left: 4px solid var(--teal);
+    border-radius: 0 8px 8px 0;
+    padding: 8px 12px;
+    margin: 6px 0;
+    font-weight: 700;
+    color: #065F46;
+    font-size: 0.88rem;
+  }
+
+  /* QUIZ */
+  .quiz-score-badge {
+    display: inline-block;
+    background: var(--blue);
+    color: white;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    margin-bottom: 1.2rem;
+  }
+  .quiz-card {
+    background: #FAFAFA;
+    border-radius: 16px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    border: 2px solid #EFEFEF;
+  }
+  .quiz-question { font-weight: 800; font-size: 0.95rem; margin-bottom: 0.8rem; color: var(--text-dark); }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-option {
+    background: white;
+    border: 2px solid #E5E5E5;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .quiz-option:hover { border-color: var(--orange); }
+  .quiz-option.correct { background: #E6FBF5; border-color: var(--teal); color: #065F46; }
+  .quiz-option.incorrect { background: #FFEAEA; border-color: #FF8888; color: #A30000; }
+  .quiz-feedback {
+    display: none;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    align-items: flex-start;
+  }
+  .quiz-feedback.show { display: flex; }
+  .quiz-feedback.good { background: #E6FBF5; color: #065F46; }
+  .quiz-feedback.tryagain { background: #FFF4E6; color: #7A4F00; }
+  .fib-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fib-input {
+    flex: 1;
+    min-width: 160px;
+    border: 2.5px solid #E5E5E5;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-family: 'Trebuchet MS', 'Segoe UI', Verdana, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    outline: none;
+  }
+  .fib-input:focus { border-color: var(--orange); }
+  .fib-input:disabled { background: #F0F0F0; color: var(--text-light); }
+
+  /* SUMMARY */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .summary-item {
+    border-radius: 14px;
+    padding: 1.2rem;
+    text-align: center;
+  }
+  .summary-item .s-icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+  .summary-item .s-label { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .summary-item .s-text { font-size: 0.88rem; font-weight: 600; line-height: 1.5; }
+  .s1 { background: #FFF0E6; } .s1 .s-label { color: #C05000; }
+  .s2 { background: #FFF5D6; } .s2 .s-label { color: #7A5000; }
+  .s3 { background: #FFF0F6; } .s3 .s-label { color: #9D1B6A; }
+  .s4 { background: #E6FBF5; } .s4 .s-label { color: #065F46; }
+
+  /* CELEBRATION */
+  .celebration {
+    text-align: center;
+    padding: 2rem;
+  }
+  .celebration-stars { font-size: 3rem; display: block; animation: float 2s ease-in-out infinite; }
+  .celebration h2 { font-family: 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', sans-serif; font-weight: 700; font-size: 2.2rem; color: var(--orange); margin: 0.5rem 0; }
+  .celebration p { color: var(--text-mid); font-size: 1rem; font-weight: 600; line-height: 1.6; margin-bottom: 1.5rem; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .var-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .transfer-row { gap: 4px; }
+    .thermo-scale { flex-direction: column; align-items: center; gap: 8px; }
+    .temp-card { width: 180px; margin: 0; }
+    .section-card { padding: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <span class="flame-row">🔥🌡️🧪</span>
+  <h1>Heat Science Explorer</h1>
+  <p>Discover the world of heat, temperature & heat transfer — for curious scientists like you! ✨</p>
+</div>
+
+<!-- Wave SVG -->
+<svg class="wave" viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0 0 L0 30 Q360 60 720 30 Q1080 0 1440 30 L1440 0 Z" fill="#FFE5B4" opacity="0.4"/>
+  <path d="M0 0 L0 40 Q360 70 720 40 Q1080 10 1440 40 L1440 0 Z" fill="#FFF9F0"/>
+</svg>
+
+<!-- PROGRESS -->
+<div class="progress-section" id="progress-section" style="display:none;">
+  <div class="progress-card">
+    <div class="progress-label" id="progress-label">Your Journey</div>
+    <div class="steps-dots">
+      <div class="dot" id="dot-1" onclick="goTo(1)">1</div>
+      <div class="dot" id="dot-2" onclick="goTo(2)">2</div>
+      <div class="dot" id="dot-3" onclick="goTo(3)">3</div>
+      <div class="dot" id="dot-4" onclick="goTo(4)">4</div>
+      <div class="dot" id="dot-5" onclick="goTo(5)">5</div>
+      <div class="dot" id="dot-6" onclick="goTo(6)">✓</div>
+    </div>
+    <div class="stars" id="star-display">⭐</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ===== SECTION 0: STUDENT INFO ===== -->
+  <div class="section-card visible" id="section-0">
+    <div class="section-badge" style="background:#FFF0F6; color:#9D1B6A;">👋 Welcome!</div>
+    <div class="section-title" style="color:#9D1B6A;">Before we begin...</div>
+    <p class="intro-text">
+      Let's fill in your details first, so your teacher knows whose wonderful work this is!
+    </p>
+
+    <div class="gate-row">
+      <label for="gate-class">Class</label>
+      <select id="gate-class">
+        <option value="">-- Select your class --</option>
+        <option value="4C">4C</option>
+        <option value="4G">4G</option>
+        <option value="4H">4H</option>
+        <option value="4I">4I</option>
+        <option value="4P">4P</option>
+        <option value="4Z">4Z</option>
+      </select>
+    </div>
+
+    <div class="gate-row">
+      <label for="gate-index">Student index number</label>
+      <input type="number" id="gate-index" min="1" max="50" inputmode="numeric" placeholder="e.g. 12">
+    </div>
+
+    <div class="gate-row">
+      <label for="gate-name">Student name</label>
+      <input type="text" id="gate-name" placeholder="e.g. Aisha Rahman">
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="beginJourney()">Let's start learning! →</button>
+    </div>
+    <div id="feedback-0" class="feedback-box">
+      <span class="feedback-icon">💡</span>
+      <div class="feedback-text"></div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 1: ASKING SCIENTIFIC QUESTIONS ===== -->
+  <div class="section-card" id="section-1">
+    <div class="section-badge" style="background:#FFF0E6; color:#C05000;">🔬 Step 1 of 5</div>
+    <div class="section-title" style="color:#C05000;">Asking Scientific Questions 🤔</div>
+    <p class="intro-text">
+      Great scientists always start by asking <strong>good questions</strong>! A scientific question is one we can <em>test</em> and <em>investigate</em>. Let's learn how to ask amazing questions about heat!
+    </p>
+
+    <div class="info-box info-orange">
+      <span class="icon">🌡️</span>
+      <p>A scientific question usually asks: <strong>What happens to [something] when [we change something]?</strong><br>For example: <em>"What happens to water temperature when we heat it on the stove?"</em></p>
+    </div>
+
+    <div class="info-box info-pink">
+      <span class="icon">💡</span>
+      <p>Heat moves from a hotter object to a colder object through <strong>conduction</strong> — when two objects are touching. Your question could be about how fast heat moves, or what makes something feel hotter or colder!</p>
+    </div>
+
+    <!-- Interactive Question Builder -->
+    <div class="question-builder">
+      <div class="qb-title">🛠️ Build Your Scientific Question!</div>
+
+      <div class="qb-row">
+        <span class="qb-label">What happens to</span>
+        <select class="qb-select" id="qb-thing" onchange="buildQuestion()">
+          <option value="">choose something...</option>
+          <option value="the temperature of the water">the temperature of water</option>
+          <option value="how quickly ice melts">how quickly ice melts</option>
+          <option value="the heat in a metal spoon">heat in a metal spoon</option>
+          <option value="steam rising from a cup">steam rising from hot tea</option>
+          <option value="the warmth felt near a fire">warmth felt near a fire</option>
+        </select>
+      </div>
+
+      <div class="qb-row">
+        <span class="qb-label">When we</span>
+        <select class="qb-select" id="qb-action" onchange="buildQuestion()">
+          <option value="">choose an action...</option>
+          <option value="change the starting temperature">change the starting temperature</option>
+          <option value="use different materials">use different materials</option>
+          <option value="change the amount of heat source">change the heat source</option>
+          <option value="change the distance from the heat source">change the distance from heat source</option>
+          <option value="change the volume of liquid">change the volume of liquid</option>
+        </select>
+      </div>
+
+      <div id="question-display" class="question-display" style="display:none;"></div>
+    </div>
+
+    <p style="font-weight:700; font-size:0.9rem; color:var(--text-mid); margin-bottom:0.5rem;">
+      💬 Now write your OWN scientific question about heat below:
+    </p>
+    <textarea id="q1-answer" placeholder="My scientific question: What happens to... when we...?" rows="3"></textarea>
+
+    <button class="example-toggle" onclick="toggleExample('ex1')">💡 See example answers</button>
+    <div id="ex1" class="example-content">
+      <div class="example-answer">"What happens to the temperature of sand when we place it under a heat lamp?"</div>
+      <div class="example-answer">"What happens to how fast ice melts when we change the colour of the cup holding it?"</div>
+      <div class="example-answer">"What happens to the heat in a metal rod when we hold one end over a flame?"</div>
+      <p style="margin-top:8px; font-size:0.82rem; color:#999;">Notice how each question has something that changes and something we're observing!</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="checkAndNext(1)">Next Step →</button>
+    </div>
+    <div id="feedback-1" class="feedback-box">
+      <span class="feedback-icon">🌟</span>
+      <div class="feedback-text"></div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 2: SETTING AIM ===== -->
+  <div class="section-card" id="section-2">
+    <div class="section-badge" style="background:#FFF5D6; color:#7A5000;">🎯 Step 2 of 5</div>
+    <div class="section-title" style="color:#7A5000;">Setting the Aim of an Experiment 🎯</div>
+    <p class="intro-text">
+      The <strong>aim</strong> tells us exactly what we are trying to find out in our experiment. It's like the goal of our investigation!
+    </p>
+
+    <div class="info-box info-orange">
+      <span class="icon">📋</span>
+      <p>The aim is usually written as: <strong>"To investigate how [something we change] affects [something we measure]."</strong></p>
+    </div>
+
+    <!-- Scenario -->
+    <div class="exp-scenario">
+      <div class="exp-title">🧪 Our Experiment Scenario</div>
+      <div class="exp-desc">
+        Imagine you have 4 cups made of different materials: <strong>plastic, metal, paper, and foam</strong>. You pour the same amount of hot water into each cup. You want to find out which cup keeps the water hottest for the longest time.
+      </div>
+    </div>
+
+    <!-- Temperature visual -->
+    <div class="thermo-visual">
+      <div class="thermo-scale">
+        <div class="temp-card cold">
+          <div class="temp-num">20°C</div>
+          <div class="temp-label">❄️ Cool Water</div>
+        </div>
+        <div class="temp-card warm">
+          <div class="temp-num">50°C</div>
+          <div class="temp-label">🌡️ Warm Water</div>
+        </div>
+        <div class="temp-card hot">
+          <div class="temp-num">80°C</div>
+          <div class="temp-label">🔥 Hot Water</div>
+        </div>
+      </div>
+    </div>
+
+    <p style="font-weight:700; font-size:0.9rem; color:var(--text-mid); margin-bottom:0.5rem;">
+      ✏️ Write the aim for this experiment:
+    </p>
+    <textarea id="q2-answer" placeholder="To investigate how the type of cup material affects... " rows="3"></textarea>
+
+    <button class="example-toggle" onclick="toggleExample('ex2')">💡 See example aim</button>
+    <div id="ex2" class="example-content">
+      <div class="example-answer">"To investigate how the type of cup material affects the temperature of water over time."</div>
+      <div class="example-answer">"To find out which material is the best insulator for keeping hot water warm."</div>
+      <p style="margin-top:8px; font-size:0.82rem; color:#999;">A good aim clearly states WHAT is being changed and WHAT is being measured.</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(1)">← Back</button>
+      <button class="btn btn-primary" onclick="checkAndNext(2)">Next Step →</button>
+    </div>
+    <div id="feedback-2" class="feedback-box">
+      <span class="feedback-icon">🌟</span>
+      <div class="feedback-text"></div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 3: CHANGED VARIABLE ===== -->
+  <div class="section-card" id="section-3">
+    <div class="section-badge" style="background:#FFF0F6; color:#9D1B6A;">⚡ Step 3 of 5</div>
+    <div class="section-title" style="color:#9D1B6A;">The Changed Variable 🔄</div>
+    <p class="intro-text">
+      In an experiment, the <strong>changed variable</strong> (also called the <em>independent variable</em>) is the ONE thing we purposely <strong>change</strong> or test. Everything else stays the same!
+    </p>
+
+    <div class="info-box info-pink">
+      <span class="icon">🔄</span>
+      <p>We can only change <strong>ONE thing at a time</strong> in a fair experiment. This is the thing we're testing!</p>
+    </div>
+
+    <!-- Heat transfer review -->
+    <div style="margin-bottom:1.5rem;">
+      <p style="font-weight:700; margin-bottom:1rem; color:var(--text-dark);">🌡️ How heat moves (review):</p>
+      <div class="transfer-row">
+        <div class="transfer-node" style="background:#FFE0C8; color:#7A3500;">🔥<br>Hot End</div>
+        <div class="transfer-arrow">→<span>conduction</span></div>
+        <div class="transfer-node" style="background:#FFFAE6; color:#7A5000;">🥄<br>Metal Rod</div>
+        <div class="transfer-arrow">→<span>travels along</span></div>
+        <div class="transfer-node" style="background:#FFF0F6; color:#9D1B6A;">🖐️<br>Your Hand</div>
+      </div>
+    </div>
+
+    <div class="exp-scenario">
+      <div class="exp-title">🧪 Same experiment as before!</div>
+      <div class="exp-desc">
+        You have 4 cups of different materials (plastic, metal, paper, foam) each filled with hot water at 80°C. You measure the water temperature every 5 minutes.
+      </div>
+    </div>
+
+    <p style="font-weight:700; font-size:0.95rem; color:var(--text-dark); margin-bottom:0.8rem;">
+      👆 Tap the changed variable for this experiment:
+    </p>
+
+    <div class="var-chips-container">
+      <div class="var-chip changed" onclick="selectChanged(this, true)" data-correct="true">🥤 Type of cup material</div>
+      <div class="var-chip changed" onclick="selectChanged(this, false)">💧 Amount of water</div>
+      <div class="var-chip changed" onclick="selectChanged(this, false)">⏱️ Time of measurement</div>
+      <div class="var-chip changed" onclick="selectChanged(this, false)">🌡️ Starting water temperature</div>
+      <div class="var-chip changed" onclick="selectChanged(this, false)">📍 Location of cups</div>
+    </div>
+
+    <div id="changed-feedback" class="feedback-box" style="margin-top:1rem;">
+      <span class="feedback-icon"></span>
+      <div class="feedback-text"></div>
+    </div>
+
+    <p style="font-weight:700; font-size:0.9rem; color:var(--text-mid); margin-top:1.2rem; margin-bottom:0.5rem;">
+      ✏️ Write the changed variable in your own words:
+    </p>
+    <textarea id="q3-answer" placeholder="The changed variable is..." rows="2"></textarea>
+
+    <button class="example-toggle" onclick="toggleExample('ex3')">💡 See example</button>
+    <div id="ex3" class="example-content">
+      <div class="example-answer">"The changed variable is the type of material the cup is made from (plastic, metal, paper, or foam)."</div>
+      <p style="margin-top:8px; font-size:0.82rem; color:#999;">We write exactly what we're changing and list the different options!</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(2)">← Back</button>
+      <button class="btn btn-primary" onclick="checkAndNext(3)">Next Step →</button>
+    </div>
+    <div id="feedback-3" class="feedback-box">
+      <span class="feedback-icon">🌟</span>
+      <div class="feedback-text"></div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 4: CONSTANT VARIABLES ===== -->
+  <div class="section-card" id="section-4">
+    <div class="section-badge" style="background:#E6FBF5; color:#065F46;">🔒 Step 4 of 5</div>
+    <div class="section-title" style="color:#065F46;">Constant Variables 🔒</div>
+    <p class="intro-text">
+      <strong>Constant variables</strong> are all the things we keep the <strong>SAME</strong> throughout our experiment. This makes our test <em>fair</em>!
+    </p>
+
+    <div class="info-box info-teal">
+      <span class="icon">⚖️</span>
+      <p>A <strong>fair test</strong> means we only change ONE thing (the changed variable) and keep everything ELSE the same. This way we know what really caused the result!</p>
+    </div>
+
+    <div class="exp-scenario">
+      <div class="exp-title">🧪 Our cup experiment — what stays the same?</div>
+      <div class="exp-desc">
+        We're changing: the type of cup material. But we need to keep LOTS of things the same to make it fair!
+      </div>
+    </div>
+
+    <p style="font-weight:700; font-size:0.95rem; color:var(--text-dark); margin-bottom:0.8rem;">
+      👆 Tap ALL the things that should stay the same (constant variables):
+    </p>
+
+    <div class="var-chips-container" id="const-chips">
+      <div class="var-chip constant" onclick="toggleConstant(this, true, 0)">💧 Volume of water (e.g. 200ml)</div>
+      <div class="var-chip constant" onclick="toggleConstant(this, true, 1)">🌡️ Starting temperature (80°C)</div>
+      <div class="var-chip constant" onclick="toggleConstant(this, true, 2)">📍 Room temperature</div>
+      <div class="var-chip constant" onclick="toggleConstant(this, true, 3)">📏 Size of each cup</div>
+      <div class="var-chip constant" onclick="toggleConstant(this, true, 4)">⏱️ Time intervals for measuring</div>
+      <div class="var-chip changed" onclick="toggleConstant(this, false, -1)" style="background:#FFE0C8; color:#B04500; border-color:#FFB888;">🥤 Type of cup material</div>
+      <div class="var-chip constant" onclick="toggleConstant(this, true, 5)">🔭 Type of thermometer used</div>
+    </div>
+
+    <div id="const-feedback" class="feedback-box" style="margin-top:1rem;">
+      <span class="feedback-icon"></span>
+      <div class="feedback-text"></div>
+    </div>
+
+    <div id="const-score" style="margin-top:1rem; display:none;">
+      <div class="info-box info-teal">
+        <span class="icon">✅</span>
+        <div>
+          <p id="const-score-text"></p>
+        </div>
+      </div>
+    </div>
+
+    <p style="font-weight:700; font-size:0.9rem; color:var(--text-mid); margin-top:1.2rem; margin-bottom:0.5rem;">
+      ✏️ Write 3 constant variables for this experiment:
+    </p>
+    <textarea id="q4-answer" placeholder="1. The volume of water in each cup (200ml)&#10;2. &#10;3. " rows="4"></textarea>
+
+    <button class="example-toggle" onclick="toggleExample('ex4')">💡 See examples</button>
+    <div id="ex4" class="example-content">
+      <div class="example-answer">1. The volume of water in each cup (200ml each)</div>
+      <div class="example-answer">2. The starting temperature of the water (80°C for all cups)</div>
+      <div class="example-answer">3. The room temperature during the experiment</div>
+      <div class="example-answer">4. The size/shape of all cups (same size)</div>
+      <div class="example-answer">5. The type of thermometer used for all measurements</div>
+      <p style="margin-top:8px; font-size:0.82rem; color:#999;">There can be many constant variables! We try to think of everything that could affect our results.</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(3)">← Back</button>
+      <button class="btn btn-teal" onclick="checkAndNext(4)">📤 Submit my work to my teacher</button>
+    </div>
+    <div id="feedback-4" class="feedback-box">
+      <span class="feedback-icon">🌟</span>
+      <div class="feedback-text"></div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 5: QUIZ ===== -->
+  <div class="section-card" id="section-5">
+    <div class="section-badge" style="background:#E8F8FF; color:#0070A8;">🧠 Step 5 of 5</div>
+    <div class="section-title" style="color:#0070A8;">Heat & Temperature Quiz 🧠</div>
+    <p class="intro-text">
+      Let's check what you've learned about heat, temperature, and conduction! Answer each question below — you'll get feedback right away.
+    </p>
+
+    <div class="quiz-score-badge" id="quiz-score">Score: 0 / 9</div>
+
+    <p style="font-weight:800; font-size:0.85rem; color:var(--text-mid); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.8rem;">Multiple choice</p>
+    <div id="mcq-container"></div>
+
+    <p style="font-weight:800; font-size:0.85rem; color:var(--text-mid); text-transform:uppercase; letter-spacing:0.05em; margin-top:1.5rem; margin-bottom:0.8rem;">Fill in the blank</p>
+    <div id="fib-container"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(4)">← Back</button>
+      <button class="btn btn-primary" onclick="finishQuiz()">See My Summary →</button>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 6: SUMMARY ===== -->
+  <div class="section-card" id="section-6">
+    <div class="celebration">
+      <span class="celebration-stars">🌟⭐🌟</span>
+      <h2>Amazing work, Scientist! 🎉</h2>
+      <p>You've sent your science journal to your teacher and finished the quiz! Here's a recap of everything:</p>
+    </div>
+
+    <div style="background:#F5EEFF; border-radius:14px; padding:0.9rem 1.2rem; margin-bottom:1.2rem; text-align:center; font-weight:700; color:#5B3A99; font-size:0.92rem;" id="sum-student">
+      👤 — • Class — • Index No. —
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-item s1">
+        <span class="s-icon">🔬</span>
+        <div class="s-label">Scientific Question</div>
+        <div class="s-text" id="sum-q1">—</div>
+      </div>
+      <div class="summary-item s2">
+        <span class="s-icon">🎯</span>
+        <div class="s-label">Experiment Aim</div>
+        <div class="s-text" id="sum-q2">—</div>
+      </div>
+      <div class="summary-item s3">
+        <span class="s-icon">🔄</span>
+        <div class="s-label">Changed Variable</div>
+        <div class="s-text" id="sum-q3">—</div>
+      </div>
+      <div class="summary-item s4">
+        <span class="s-icon">🔒</span>
+        <div class="s-label">Constant Variables</div>
+        <div class="s-text" id="sum-q4">—</div>
+      </div>
+    </div>
+
+    <div style="background:#FFF5D6; border-radius:14px; padding:0.9rem 1.2rem; margin-top:1rem; text-align:center;">
+      <span style="font-weight:800; color:#7A5000; font-size:1rem;">🏆 Quiz score: <span id="sum-quiz-score">0 / 9</span></span>
+    </div>
+
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-primary" onclick="startOver()">🔁 Try Again from Start</button>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<iframe name="hidden-submit-frame" id="hidden-submit-frame" style="display:none;" title="submission frame"></iframe>
+
+<script>
+/* ============================================================
+   SETUP: paste your Google Apps Script Web App URL below.
+   See the deployment steps shared alongside this file.
+   ============================================================ */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyIOEe4cUicegEcQFw52_ILUXdlOYPkblrHTILgrgTLr6xmpgrVTMrZ4Mr9bX5atho/exec';
+
+let currentSection = 0;
+let stars = 1;
+let changedSelected = false;
+let constCount = 0;
+let studentClass = '';
+let studentIndex = '';
+let studentName = '';
+
+const constMessages = [
+  'Correct! If we used a different amount of water in each cup, that alone could change how fast it cools — not a fair test!',
+  'Correct! Every cup must start with water at the same temperature, or the comparison would not be fair.',
+  'Correct! If the room gets warmer or cooler partway through, that could affect how fast the cups cool unfairly.',
+  'Correct! All the cups need to be the same size and shape so they lose heat at a similar rate.',
+  'Correct! Measuring every cup at the same time intervals lets us compare them fairly.',
+  'Correct! Using the exact same thermometer for every cup keeps our measurements accurate and fair.'
+];
+const wrongConstMessage = 'Not quite! The cup material is actually the CHANGED variable here — we are testing different materials on purpose, so it must be different for each cup, not constant.';
+
+const mcqData = [
+  {
+    q: 'Which instrument do we use to measure temperature?',
+    options: ['Ruler', 'Thermometer', 'Weighing scale', 'Stopwatch'],
+    correct: 1,
+    explain: 'Yes! A thermometer measures temperature in degrees Celsius (°C).'
+  },
+  {
+    q: 'In which direction does heat naturally flow?',
+    options: ['From cold objects to hot objects', 'From hot objects to cold objects', 'Heat does not flow', 'Only from metal to metal'],
+    correct: 1,
+    explain: 'Heat always flows from a hotter object to a colder object, until both reach the same temperature.'
+  },
+  {
+    q: 'Which material is the BEST conductor of heat?',
+    options: ['Wood', 'Plastic', 'Metal', 'Paper'],
+    correct: 2,
+    explain: 'Metals like iron, copper and aluminium conduct heat very well — that is why pots and pans are made of metal!'
+  },
+  {
+    q: 'Which of these is an example of heat conduction?',
+    options: ['Holding a hot mug and feeling your hand warm up', 'Seeing a rainbow', 'Hearing thunder', 'Smelling fresh bread'],
+    correct: 0,
+    explain: 'When your hand touches the hot mug, heat travels directly from the mug to your hand — that is conduction!'
+  },
+  {
+    q: 'Which material is the BEST choice for a saucepan handle, so it does not burn your hand?',
+    options: ['Metal', 'Plastic', 'Steel', 'Aluminium'],
+    correct: 1,
+    explain: 'Plastic is a poor conductor (an insulator), so it stays cool even when the pan is hot.'
+  }
+];
+
+const fibData = [
+  {
+    q: 'The transfer of heat through direct touching contact between two objects is called ______.',
+    answers: ['conduction'],
+    explain: 'That is right — conduction happens when heat moves between objects that are touching.',
+    hint: 'c'
+  },
+  {
+    q: 'A material that does NOT let heat pass through quickly is called a ____ conductor of heat.',
+    answers: ['poor'],
+    explain: 'That is right — materials like plastic and wood are poor conductors, so they slow down heat transfer.',
+    hint: 'p'
+  },
+  {
+    q: 'A material that lets heat pass through quickly is called a _____ conductor of heat.',
+    answers: ['good'],
+    explain: 'That is right — materials like metal are good conductors, so heat travels through them quickly.',
+    hint: 'g'
+  },
+  {
+    q: 'Heat is a form of ______ that flows from a hotter object to a colder object.',
+    answers: ['energy'],
+    explain: 'Heat is a form of energy that always flows from hot to cold.',
+    hint: 'e'
+  }
+];
+
+let mcqAnswered = new Array(mcqData.length).fill(false);
+let fibAnswered = new Array(fibData.length).fill(false);
+
+function beginJourney() {
+  const cls = document.getElementById('gate-class').value;
+  const idx = document.getElementById('gate-index').value.trim();
+  const name = document.getElementById('gate-name').value.trim();
+
+  if (!cls || !idx || !name) {
+    showFeedback(0, 'tryagain', 'Please fill in your class, index number, and name before we start! 😊');
+    return;
+  }
+
+  studentClass = cls;
+  studentIndex = idx;
+  studentName = name;
+
+  document.getElementById('progress-section').style.display = 'block';
+  document.getElementById('progress-label').textContent = `Hi ${name}! (${cls})`;
+  goTo(1);
+}
+
+function buildQuestion() {
+  const thing = document.getElementById('qb-thing').value;
+  const action = document.getElementById('qb-action').value;
+  const display = document.getElementById('question-display');
+  if (thing && action) {
+    display.style.display = 'block';
+    display.textContent = `What happens to ${thing} when we ${action}?`;
+  } else {
+    display.style.display = 'none';
+  }
+}
+
+function toggleExample(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('show');
+}
+
+function goTo(n) {
+  document.getElementById('section-' + currentSection).classList.remove('visible');
+  currentSection = n;
+  document.getElementById('section-' + n).classList.add('visible');
+  updateDots();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateDots() {
+  for (let i = 1; i <= 6; i++) {
+    const d = document.getElementById('dot-' + i);
+    if (!d) continue;
+    d.classList.remove('active', 'done');
+    if (i < currentSection) d.classList.add('done');
+    else if (i === currentSection) d.classList.add('active');
+  }
+  document.getElementById('star-display').textContent = '⭐'.repeat(Math.min(stars, 5));
+}
+
+function showFeedback(n, type, msg) {
+  const fb = document.getElementById('feedback-' + n);
+  fb.className = 'feedback-box show ' + type;
+  fb.querySelector('.feedback-text').textContent = msg;
+  fb.querySelector('.feedback-icon').textContent = type === 'good' ? '🌟' : '💡';
+}
+
+function checkAndNext(n) {
+  const answerMap = { 1: 'q1-answer', 2: 'q2-answer', 3: 'q3-answer', 4: 'q4-answer' };
+  const val = document.getElementById(answerMap[n]).value.trim();
+
+  if (val.length < 10) {
+    showFeedback(n, 'tryagain', 'Write a bit more in your answer before moving on! Try to use full sentences. 😊');
+    return;
+  }
+
+  stars = Math.max(stars, n + 1);
+
+  if (n < 4) {
+    const encouragements = [
+      'Brilliant scientific question! You\'re thinking like a real scientist! 🔬',
+      'Great aim! You clearly stated what you\'re investigating. Keep it up! 🎯',
+      'Excellent! You\'ve identified the changed variable perfectly! 🔄'
+    ];
+    showFeedback(n, 'good', encouragements[n - 1]);
+    setTimeout(() => goTo(n + 1), 1200);
+  } else {
+    submitToTeacher();
+    showFeedback(n, 'good', 'Wonderful! Your work has been sent to your teacher. Now let\'s try a quick quiz! ⭐');
+    setTimeout(() => goTo(5), 1500);
+  }
+}
+
+function fillSummary() {
+  const q1 = document.getElementById('q1-answer').value.trim() || 'Not filled in yet.';
+  const q2 = document.getElementById('q2-answer').value.trim() || 'Not filled in yet.';
+  const q3 = document.getElementById('q3-answer').value.trim() || 'Not filled in yet.';
+  const q4 = document.getElementById('q4-answer').value.trim() || 'Not filled in yet.';
+  document.getElementById('sum-q1').textContent = q1.substring(0, 100) + (q1.length > 100 ? '...' : '');
+  document.getElementById('sum-q2').textContent = q2.substring(0, 100) + (q2.length > 100 ? '...' : '');
+  document.getElementById('sum-q3').textContent = q3.substring(0, 100) + (q3.length > 100 ? '...' : '');
+  document.getElementById('sum-q4').textContent = q4.substring(0, 150) + (q4.length > 150 ? '...' : '');
+  document.getElementById('sum-student').textContent = `👤 ${studentName} • Class ${studentClass} • Index No. ${studentIndex}`;
+  const correct = mcqAnswered.filter(Boolean).length + fibAnswered.filter(Boolean).length;
+  const total = mcqData.length + fibData.length;
+  document.getElementById('sum-quiz-score').textContent = `${correct} / ${total}`;
+}
+
+function selectChanged(el, correct) {
+  document.querySelectorAll('.var-chip.changed').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const fb = document.getElementById('changed-feedback');
+  fb.classList.add('show');
+  if (correct) {
+    fb.className = 'feedback-box show good';
+    fb.querySelector('.feedback-icon').textContent = '✅';
+    fb.querySelector('.feedback-text').textContent = 'Correct! The cup material is what we\'re CHANGING in this experiment — we test plastic, metal, paper, and foam!';
+    changedSelected = true;
+  } else {
+    fb.className = 'feedback-box show tryagain';
+    fb.querySelector('.feedback-icon').textContent = '🤔';
+    fb.querySelector('.feedback-text').textContent = 'Not quite! Think about what is DIFFERENT between each cup in our experiment. Try again!';
+  }
+}
+
+function toggleConstant(el, isConst, msgIndex) {
+  const fb = document.getElementById('const-feedback');
+  fb.classList.add('show');
+  if (isConst) {
+    el.classList.toggle('selected');
+    if (el.classList.contains('selected')) {
+      fb.className = 'feedback-box show good';
+      fb.querySelector('.feedback-icon').textContent = '✅';
+      fb.querySelector('.feedback-text').textContent = constMessages[msgIndex];
+    } else {
+      fb.className = 'feedback-box';
+    }
+  } else {
+    fb.className = 'feedback-box show tryagain';
+    fb.querySelector('.feedback-icon').textContent = '❌';
+    fb.querySelector('.feedback-text').textContent = wrongConstMessage;
+    el.style.animation = 'shake 0.3s ease';
+    setTimeout(() => el.style.animation = '', 300);
+  }
+  constCount = document.querySelectorAll('#const-chips .constant.selected').length;
+  const scoreEl = document.getElementById('const-score');
+  const scoreText = document.getElementById('const-score-text');
+  if (constCount >= 6) {
+    scoreEl.style.display = 'block';
+    scoreText.textContent = `Amazing! You found all ${constCount} constant variables! 🎉`;
+  } else if (constCount >= 3) {
+    scoreEl.style.display = 'block';
+    scoreText.textContent = `Great! You've found ${constCount} constant variables so far. Keep looking!`;
+  }
+}
+
+function renderMCQs() {
+  const container = document.getElementById('mcq-container');
+  container.innerHTML = mcqData.map((item, qi) => `
+    <div class="quiz-card">
+      <p class="quiz-question">${qi + 1}. ${item.q}</p>
+      <div class="quiz-options">
+        ${item.options.map((opt, oi) => `<div class="quiz-option" id="mcq-${qi}-${oi}" onclick="answerMCQ(${qi}, ${oi})">${opt}</div>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="mcq-feedback-${qi}"><span class="qf-icon"></span><span class="qf-text"></span></div>
+    </div>
+  `).join('');
+}
+
+function renderFIBs() {
+  const container = document.getElementById('fib-container');
+  container.innerHTML = fibData.map((item, qi) => `
+    <div class="quiz-card">
+      <p class="quiz-question">${mcqData.length + qi + 1}. ${item.q}</p>
+      <div class="fib-row">
+        <input type="text" class="fib-input" id="fib-${qi}" placeholder="type your answer" onkeydown="if(event.key==='Enter'){checkFIB(${qi}); event.preventDefault();}">
+        <button class="btn btn-secondary" style="padding:0.5rem 1.2rem;" onclick="checkFIB(${qi})">Check</button>
+      </div>
+      <div class="quiz-feedback" id="fib-feedback-${qi}"><span class="qf-icon"></span><span class="qf-text"></span></div>
+    </div>
+  `).join('');
+}
+
+function answerMCQ(qi, oi) {
+  if (mcqAnswered[qi]) return;
+  const item = mcqData[qi];
+  const el = document.getElementById(`mcq-${qi}-${oi}`);
+  const fb = document.getElementById(`mcq-feedback-${qi}`);
+  fb.classList.add('show');
+  if (oi === item.correct) {
+    el.classList.add('correct');
+    fb.className = 'quiz-feedback show good';
+    fb.querySelector('.qf-icon').textContent = '✅';
+    fb.querySelector('.qf-text').textContent = item.explain;
+    mcqAnswered[qi] = true;
+    updateQuizScore();
+  } else {
+    el.classList.add('incorrect');
+    fb.className = 'quiz-feedback show tryagain';
+    fb.querySelector('.qf-icon').textContent = '🤔';
+    fb.querySelector('.qf-text').textContent = 'Not quite, have another look at the options!';
+    setTimeout(() => el.classList.remove('incorrect'), 700);
+  }
+}
+
+function checkFIB(qi) {
+  if (fibAnswered[qi]) return;
+  const item = fibData[qi];
+  const input = document.getElementById(`fib-${qi}`);
+  const val = input.value.trim().toLowerCase();
+  const fb = document.getElementById(`fib-feedback-${qi}`);
+  fb.classList.add('show');
+  if (item.answers.includes(val)) {
+    fb.className = 'quiz-feedback show good';
+    fb.querySelector('.qf-icon').textContent = '✅';
+    fb.querySelector('.qf-text').textContent = item.explain;
+    input.style.borderColor = 'var(--teal)';
+    input.disabled = true;
+    fibAnswered[qi] = true;
+    updateQuizScore();
+  } else {
+    fb.className = 'quiz-feedback show tryagain';
+    fb.querySelector('.qf-icon').textContent = '🤔';
+    fb.querySelector('.qf-text').textContent = `Not quite — try again! Hint: it starts with "${item.hint}".`;
+    input.style.borderColor = '#FF8888';
+  }
+}
+
+function updateQuizScore() {
+  const correct = mcqAnswered.filter(Boolean).length + fibAnswered.filter(Boolean).length;
+  const total = mcqData.length + fibData.length;
+  document.getElementById('quiz-score').textContent = `Score: ${correct} / ${total}`;
+}
+
+function finishQuiz() {
+  fillSummary();
+  goTo(6);
+}
+
+function submitToTeacher() {
+  const fields = {
+    class: studentClass,
+    index: studentIndex,
+    name: studentName,
+    q1: document.getElementById('q1-answer').value.trim(),
+    q2: document.getElementById('q2-answer').value.trim(),
+    q3: document.getElementById('q3-answer').value.trim(),
+    q4: document.getElementById('q4-answer').value.trim()
+  };
+
+  const queryString = Object.keys(fields)
+    .map(key => encodeURIComponent(key) + '=' + encodeURIComponent(fields[key]))
+    .join('&');
+
+  const iframe = document.getElementById('hidden-submit-frame');
+  iframe.src = SCRIPT_URL + '?' + queryString;
+}
+
+function startOver() {
+  stars = 1;
+
+  ['q1-answer', 'q2-answer', 'q3-answer', 'q4-answer'].forEach(id => document.getElementById(id).value = '');
+  [0, 1, 2, 3, 4].forEach(n => {
+    const fb = document.getElementById('feedback-' + n);
+    if (fb) fb.className = 'feedback-box';
+  });
+  document.querySelectorAll('.var-chip').forEach(c => c.classList.remove('selected'));
+  document.getElementById('changed-feedback').className = 'feedback-box';
+  document.getElementById('const-feedback').className = 'feedback-box';
+  document.getElementById('const-score').style.display = 'none';
+  constCount = 0;
+  changedSelected = false;
+  document.getElementById('question-display').style.display = 'none';
+  document.getElementById('qb-thing').value = '';
+  document.getElementById('qb-action').value = '';
+
+  mcqAnswered = new Array(mcqData.length).fill(false);
+  fibAnswered = new Array(fibData.length).fill(false);
+  renderMCQs();
+  renderFIBs();
+  document.getElementById('quiz-score').textContent = `Score: 0 / ${mcqData.length + fibData.length}`;
+
+  document.getElementById('gate-class').value = '';
+  document.getElementById('gate-index').value = '';
+  document.getElementById('gate-name').value = '';
+  studentClass = '';
+  studentIndex = '';
+  studentName = '';
+
+  document.getElementById('progress-section').style.display = 'none';
+  for (let i = 0; i <= 6; i++) {
+    const s = document.getElementById('section-' + i);
+    if (s) s.classList.remove('visible');
+  }
+  currentSection = 0;
+  document.getElementById('section-0').classList.add('visible');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderMCQs();
+renderFIBs();
+updateDots();
+</script>
+</body>
+</html>
